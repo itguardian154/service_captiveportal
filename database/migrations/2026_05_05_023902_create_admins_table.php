@@ -7,16 +7,17 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     public function up(): void
-    {
-        Schema::table('admins', function (Blueprint $table) {
-            $table->enum('role', ['it', 'marketing'])->default('it')->after('password');
-        });
-    }
+{
+    Schema::create('admins', function (Blueprint $table) {
+        $table->id();
+        $table->string('email')->unique();
+        $table->string('password');
+        $table->timestamps();
+    });
+}
 
     public function down(): void
-    {
-        Schema::table('admins', function (Blueprint $table) {
-            $table->dropColumn('role');
-        });
-    }
+{
+    Schema::dropIfExists('admins');
+}
 };

@@ -35,33 +35,40 @@ class VisitorController extends Controller
             $query->whereBetween('created_at', [Carbon::now()->startOfMonth(), Carbon::now()]);
         }
 
-        $users = $query->limit($limit)->get();
+        $users = $query->paginate($limit);
 
         $visitors = $users->map(function ($user) {
             $isOnline = Carbon::parse($user->created_at)->isToday();
 
             return [
-                'id' => $user->id,
-                'name' => $user->name ?? 'Unknown',
-                'device' => '-',
-                'ip_address' => $user->ip_address ?? '-',
-                'mac_address' => $user->mac_address ?? '-',
-                'login_time' => $user->created_at ? Carbon::parse($user->created_at)->format('H:i') : '-',
-                'logout_time' => null,
-                'duration' => '-',
-                'status' => $isOnline ? 'Online' : 'Offline',
-                'created_at' => $user->created_at,
-                'phone' => $user->phone ?? '-',
-                'provinsi' => $user->provinsi ?? '-',
-                'kabupaten' => $user->kabupaten ?? '-',
-                'is_verified' => (bool) $user->is_verified,
+            'id' => $user->id,
+            'name' => $user->name ?? 'Unknown',
+            'email' => $user->email ?? '-',
+            'device' => '-',
+            'ip_address' => $user->ip_address ?? '-',
+            'mac_address' => $user->mac_address ?? '-',
+            'login_time' => $user->created_at ? Carbon::parse($user->created_at)->format('H:i') : '-',
+            'logout_time' => null,
+            'duration' => '-',
+            'status' => $isOnline ? 'Online' : 'Offline',
+            'created_at' => $user->created_at,
+            'phone' => $user->phone ?? '-',
+            'provinsi' => $user->provinsi ?? '-',
+            'kabupaten' => $user->kabupaten ?? '-',
+            'is_verified' => (bool) $user->is_verified,
             ];
         });
 
         return response()->json([
-            'success' => true,
-            'data' => $visitors,
-        ]);
+        'success' => true,
+        'data' => $visitors,
+        'pagination' => [
+            'current_page' => $users->currentPage(),
+            'last_page' => $users->lastPage(),
+            'per_page' => $users->perPage(),
+            'total' => $users->total(),
+        ],
+    ]);
     }
 
     public function show($id)
